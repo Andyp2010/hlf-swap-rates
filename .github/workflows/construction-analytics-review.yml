@@ -1,0 +1,24 @@
+name: Check construction analytics on review branch
+on:
+  push:
+    branches: [review/construction-analytics-consent]
+    paths:
+      - widgets/construction-loan/index.html
+      - webflow/google-consent-and-construction-bridge.js
+      - webflow/construction-calculator-embed.html
+      - tests/construction-analytics*.test.cjs
+      - .github/workflows/construction-analytics-review.yml
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: node --test tests/construction-analytics-unit.test.cjs
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.56.1
+      - run: ./node_modules/.bin/playwright install chromium
+      - run: node --test tests/construction-analytics.test.cjs

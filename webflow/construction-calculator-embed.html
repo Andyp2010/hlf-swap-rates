@@ -1,0 +1,32 @@
+<!-- Replace only the construction calculator CMS item's calculator embed. -->
+<iframe id="hlf-construction-widget"
+  title="Home Loan Factory construction loan calculator"
+  loading="lazy" referrerpolicy="origin"
+  allow="clipboard-write; web-share; fullscreen" allowfullscreen
+  style="display:block;width:100%;height:82vh;height:82svh;max-height:920px;border:0;border-radius:14px"></iframe>
+<script>
+(function () {
+  const f = document.getElementById("hlf-construction-widget");
+  if (!f) return;
+  const u = new URL("https://swap-data.homeloanfactory.co.nz/widgets/construction-loan/");
+  const q = new URLSearchParams(location.search);
+  // Preserve existing routing without exposing the builder URL to analytics.
+  if (q.get("via") === "builder") {
+    u.searchParams.set("via", "builder");
+    const builder = new URLSearchParams(location.hash.slice(1)).get("builder");
+    if (builder && builder.length <= 3000) {
+      try {
+        const b = new URL(builder);
+        if (["https:", "http:"].includes(b.protocol) && !b.username && !b.password) {
+          u.hash = "builder=" + encodeURIComponent(b.origin + b.pathname);
+        }
+      } catch {}
+    }
+  }
+  const adviser = q.get("adviser");
+  if (adviser && adviser.length <= 90) u.searchParams.set("adviser", adviser);
+  // Old shared links may reference the www calculator rather than the widget.
+  if (/^#build[3567]=[A-Za-z0-9_-]{1,7900}$/.test(location.hash)) u.hash = location.hash;
+  f.src = u.href;
+})();
+</script>
